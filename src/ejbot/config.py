@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     spotify_client_id: str | None = None
     spotify_client_secret: SecretStr | None = None
 
+    # AI chat (e!chat). Without a key the command is disabled.
+    openrouter_api_key: SecretStr | None = None
+    chat_model: str = "openrouter/free"
+    chat_max_steps: int = 4  # tool-call rounds per question
+    chat_user_daily_limit: int = 10  # questions per user per day; 0 = unlimited. The owner is exempt.
+
     # Netscape-format cookies for yt-dlp, if YouTube blocks the server's address.
     ytdlp_cookies_file: Path | None = None
 
@@ -26,7 +32,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     data_dir: Path = Path("data")
 
-    @field_validator("ytdlp_cookies_file", mode="before")
+    @field_validator("ytdlp_cookies_file", "openrouter_api_key", mode="before")
     @classmethod
     def _blank_is_none(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value

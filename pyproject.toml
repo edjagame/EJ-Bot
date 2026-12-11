@@ -12,6 +12,7 @@ dependencies = [
     "davey>=0.1,<0.2",
     "pydantic-settings>=2.4",
     "yt-dlp[default]",
+    "ddgs>=9.16.1",
 ]
 
 [project.optional-dependencies]

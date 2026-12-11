@@ -178,6 +178,26 @@ in `.env` to its path.
 `davey` is pinned below 0.2 because discord.py 2.7.1 can't use 0.2 yet (people who
 join mid-song hear silence). Lift the pin once a discord.py release supports it.
 
+## AI chat
+
+Set `OPENROUTER_API_KEY` in `.env` (get one at <https://openrouter.ai/keys>), then:
+
+| Command | What |
+| --- | --- |
+| `e!chat <question>` / `/chat` | Asks the AI. It can search the web and read pages |
+| Reply to an answer with `e!chat <follow-up>` | Continues that conversation |
+| Reply to anyone's message with `e!chat <question>` | Asks about that message |
+
+It uses OpenRouter's free router (`openrouter/free`), which picks a free model for each
+request; set `CHAT_MODEL` to pin one. Web search goes through DuckDuckGo, so it needs no key
+and costs nothing. Page fetches can only reach public addresses.
+
+OpenRouter allows 50 free requests a day until the account has bought $10 of credits
+(1000 a day after that). A question that searches uses 2 or 3 requests. To share that
+budget, each user gets 10 questions a day (`CHAT_USER_DAILY_LIMIT`; the owner is exempt,
+0 means unlimited) and one every 15 seconds. Conversations live in memory, so after a
+restart a reply only carries the message it replies to.
+
 ## Admin commands
 
 | Command | Who | What |

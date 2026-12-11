@@ -1,5 +1,7 @@
 # ej-bot
 
+[![CI/CD](https://github.com/edjagame/EJ-Bot/actions/workflows/ci.yml/badge.svg)](https://github.com/edjagame/EJ-Bot/actions/workflows/ci.yml)
+
 General-purpose Discord bot for a personal server.
 
 ## Setup
@@ -35,30 +37,47 @@ General-purpose Discord bot for a personal server.
 ### Docker (recommended)
 
 The image bundles Python, FFmpeg, libopus and Deno, so the server only needs Docker
-with the Compose plugin. On the server:
+with the Compose plugin. CI builds it and publishes it to `ghcr.io/edjagame/ej-bot`.
+
+**How it deploys.** `.github/workflows/ci.yml` runs pytest on every push and pull
+request. On a push to `main`, once the tests pass, it builds the image, pushes it
+tagged `latest` and with the commit SHA, then SSHes into the server and runs
+`docker compose pull && docker compose up -d`. To ship a change, push to `main`.
+To update yt-dlp, run `uv lock --upgrade-package yt-dlp`, then commit and push.
+
+**One-time server setup.** The server only needs `compose.yaml` and `.env`, not a
+clone of the repo:
 
 ```sh
-git clone <repo-url> ej-bot && cd ej-bot
+mkdir -p ~/ej-bot/data && cd ~/ej-bot
+# copy compose.yaml and .env.example here (scp, or paste); then:
 cp .env.example .env              # fill in DISCORD_TOKEN, HOME_GUILD_ID, OWNER_ID, BOT_TIMEZONE
-mkdir -p data && sudo chown 1000:1000 data   # the container runs as uid 1000
-docker compose up -d --build
+sudo chown 1000:1000 data         # the container runs as uid 1000
+docker login ghcr.io              # only if the package is private; use a PAT with read:packages
+docker compose up -d
 docker compose logs -f            # watch for "Logged in as ..."
 ```
 
-`data/` holds the database and logs and survives rebuilds. The bot restarts on crash
+**One-time GitHub setup.**
+
+1. Make a deploy key on your machine (`ssh-keygen -t ed25519 -f ej-bot-deploy -N ""`)
+   and append `ej-bot-deploy.pub` to `~/.ssh/authorized_keys` on the server.
+2. In the repo, go to **Settings → Environments**, create `production`, and add
+   these secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (the private key's contents),
+   and `VPS_PORT` if SSH isn't on port 22.
+3. Optional: in **Settings → Branches**, protect `main` and require the `test` check.
+
+**Rollback.** On the server, run `TAG=<commit-sha> docker compose up -d`. Run
+`docker compose up -d` again to go back to `latest`.
+
+`data/` holds the database and logs and survives updates. The bot restarts on crash
 and on reboot (`restart: unless-stopped`), and `docker compose down` shuts it down
 cleanly.
 
 If YouTube blocks the server, put `cookies.txt` in `data/` and set
 `YTDLP_COOKIES_FILE=/app/data/cookies.txt` in `.env` (the path inside the container).
 
-To update the code or yt-dlp:
-
-```sh
-git pull                                          # new code, or:
-uv lock --upgrade-package yt-dlp                  # newer yt-dlp (needs uv on the server, or commit the lock elsewhere)
-docker compose up -d --build
-```
+To build the image locally instead: `docker build -t ghcr.io/edjagame/ej-bot .`
 
 ### systemd (no Docker)
 

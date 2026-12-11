@@ -1,7 +1,8 @@
 services:
   bot:
-    build: .
-    image: ej-bot
+    # Built and pushed by CI on every push to main. TAG pins a version (a commit SHA)
+    # for rollback: `TAG=<sha> docker compose up -d`.
+    image: ghcr.io/edjagame/ej-bot:${TAG:-latest}
     container_name: ej-bot
     restart: unless-stopped
     env_file: .env

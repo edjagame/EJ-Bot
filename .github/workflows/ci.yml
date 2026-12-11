@@ -87,9 +87,11 @@ jobs:
           port: ${{ secrets.VPS_PORT || 22 }}
           fingerprint: ${{ secrets.VPS_FINGERPRINT }}
           envs: TAG
+          # The first pull downloads every layer (~200 MB); later ones only what changed.
+          command_timeout: 30m
           script: |
             set -e
             cd ~/ej-bot
-            TAG="$TAG" docker compose pull
+            TAG="$TAG" docker compose pull --quiet
             TAG="$TAG" docker compose up -d
             docker image prune -f

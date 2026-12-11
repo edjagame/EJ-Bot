@@ -75,7 +75,7 @@ jobs:
           port: ${{ secrets.VPS_PORT || 22 }}
           fingerprint: ${{ secrets.VPS_FINGERPRINT }}
           source: compose.yaml
-          target: ej-bot
+          target: stacks/ej-bot
       # Deploy the exact image this run built, not whatever :latest is now.
       - uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
@@ -91,7 +91,7 @@ jobs:
           command_timeout: 30m
           script: |
             set -e
-            cd ~/ej-bot
+            cd ~/stacks/ej-bot
             TAG="$TAG" docker compose pull --quiet
             TAG="$TAG" docker compose up -d
             docker image prune -f

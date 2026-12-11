@@ -22,6 +22,19 @@ General-purpose Discord bot for a personal server.
 
 5. In Discord, run `e!sync` once so slash commands appear, then try `e!ping` and `/ping`.
 
+## Dice
+
+`e!roll` / `/roll` rolls `1d20`, or the expression you give it:
+
+| Example | Meaning |
+| --- | --- |
+| `e!roll 2d6+3` | Two six-sided dice, plus 3 |
+| `e!roll 1d8+2d6-1` | Several terms |
+| `e!roll 4d6kh3` | Keep the highest 3 (`kl` keeps the lowest) |
+| `e!roll 6x 4d6kh3` | Roll six times |
+
+Limits: 100 dice, 1000 sides, 20 repeats.
+
 ## Admin commands
 
 | Command | Who | What |

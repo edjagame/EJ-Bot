@@ -32,6 +32,8 @@ class EjBot(commands.Bot):
             command_prefix=commands.when_mentioned_or(settings.bot_prefix),
             intents=intents,
             owner_id=settings.owner_id,
+            # Replies can echo user input, so never let one ping @everyone or a role.
+            allowed_mentions=discord.AllowedMentions(everyone=False, roles=False),
             help_command=commands.DefaultHelpCommand(),
         )
         self.settings = settings

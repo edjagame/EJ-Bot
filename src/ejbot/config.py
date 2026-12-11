@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from ejbot.services.timeparse import get_timezone
 
 
 class Settings(BaseSettings):
@@ -20,3 +22,9 @@ class Settings(BaseSettings):
     bot_timezone: str = "UTC"
     log_level: str = "INFO"
     data_dir: Path = Path("data")
+
+    @field_validator("bot_timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        get_timezone(value)  # fail at startup, not on the first reminder
+        return value

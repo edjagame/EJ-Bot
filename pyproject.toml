@@ -5,6 +5,8 @@ description = "General-purpose Discord bot for a personal server"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "aiosqlite>=0.20",
+    "dateparser>=1.2",
     "discord.py[voice]>=2.4",
     "pydantic-settings>=2.4",
 ]

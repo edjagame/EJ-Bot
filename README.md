@@ -35,6 +35,28 @@ General-purpose Discord bot for a personal server.
 
 Limits: 100 dice, 1000 sides, 20 repeats.
 
+## Reminders
+
+| Example | What |
+| --- | --- |
+| `e!remind 2h30m check the oven` | Pings you in the same channel |
+| `e!remind tomorrow 9am call mom` | A day and time |
+| `e!remind 2026-12-25 18:00 dinner` | A date and time |
+| `e!remind dm 1h meds` | Delivers by DM |
+| `e!reminders` | Lists your pending reminders |
+| `e!reminders cancel 4` | Deletes one of yours |
+
+As slash commands these are `/remind here`, `/remind dm`, `/reminders list` and
+`/reminders cancel`.
+
+Times are read in `BOT_TIMEZONE`. Write clock times as `9am` or `21:00`. A date or
+weekday without a time means midnight, and a weekday name always means a later day,
+never today.
+
+Limits: 25 pending per user, 1 year ahead, 500 characters. Reminders are stored in
+`data/bot.db`; any that fell due while the bot was off are sent at startup, marked
+"(late)".
+
 ## Admin commands
 
 | Command | Who | What |

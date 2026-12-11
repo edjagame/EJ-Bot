@@ -4,10 +4,12 @@ import logging
 import pkgutil
 
 import aiohttp
+import aiosqlite
 import discord
 from discord.ext import commands
 
 from ejbot import cogs
+from ejbot import db as database
 from ejbot.config import Settings
 from ejbot.errors import handle_command_error
 
@@ -39,9 +41,11 @@ class EjBot(commands.Bot):
         self.settings = settings
         self.home_guild = discord.Object(id=settings.home_guild_id)
         self.http_session: aiohttp.ClientSession | None = None
-        # bot.db is added in milestone 3 (reminders).
+        self.db: aiosqlite.Connection | None = None
 
     async def setup_hook(self) -> None:
+        # Before the cogs, which may use it as soon as they load.
+        self.db = await database.connect(self.settings.data_dir / "bot.db")
         self.http_session = aiohttp.ClientSession()
         for ext in discover_extensions():
             try:
@@ -59,4 +63,7 @@ class EjBot(commands.Bot):
     async def close(self) -> None:
         if self.http_session is not None:
             await self.http_session.close()
-        await super().close()
+        await super().close()  # unloads cogs, stopping anything still using the db
+        if self.db is not None:
+            await self.db.close()
+            self.db = None

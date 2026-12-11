@@ -1,0 +1,26 @@
+[project]
+name = "ejbot"
+version = "0.1.0"
+description = "General-purpose Discord bot for a personal server"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "discord.py[voice]>=2.4",
+    "pydantic-settings>=2.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ejbot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

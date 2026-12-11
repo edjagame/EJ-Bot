@@ -30,3 +30,8 @@ packages = ["src/ejbot"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.uv]
+# discord.py 2.7.1 caps PyNaCl<1.6, but <1.6.2 bundles a vulnerable libsodium
+# (Dependabot #20). Drop this once discord.py lifts the cap.
+override-dependencies = ["pynacl>=1.6.2"]

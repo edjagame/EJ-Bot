@@ -1,0 +1,9 @@
+.env
+.git
+.venv
+.pytest_cache
+data
+tests
+**/__pycache__
+*.py[cod]
+DESIGN.md

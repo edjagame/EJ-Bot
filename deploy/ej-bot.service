@@ -1,0 +1,26 @@
+# systemd unit for running ej-bot without Docker.
+# Assumes the repo is at /opt/ej-bot, installed with `uv sync --no-dev`,
+# and owned by a `bot` user. Adjust paths and User= to match.
+[Unit]
+Description=ej-bot Discord bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=bot
+WorkingDirectory=/opt/ej-bot
+# Deno must be on PATH for yt-dlp; ~/.deno/bin is where its installer puts it.
+Environment=PATH=/opt/ej-bot/.venv/bin:/home/bot/.deno/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/ej-bot/.venv/bin/python -m ejbot
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/ej-bot/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -30,6 +30,50 @@ General-purpose Discord bot for a personal server.
 
 5. In Discord, run `e!sync` once so slash commands appear, then try `e!ping` and `/ping`.
 
+## Deploy
+
+### Docker (recommended)
+
+The image bundles Python, FFmpeg, libopus and Deno, so the server only needs Docker
+with the Compose plugin. On the server:
+
+```sh
+git clone <repo-url> ej-bot && cd ej-bot
+cp .env.example .env              # fill in DISCORD_TOKEN, HOME_GUILD_ID, OWNER_ID, BOT_TIMEZONE
+mkdir -p data && sudo chown 1000:1000 data   # the container runs as uid 1000
+docker compose up -d --build
+docker compose logs -f            # watch for "Logged in as ..."
+```
+
+`data/` holds the database and logs and survives rebuilds. The bot restarts on crash
+and on reboot (`restart: unless-stopped`), and `docker compose down` shuts it down
+cleanly.
+
+If YouTube blocks the server, put `cookies.txt` in `data/` and set
+`YTDLP_COOKIES_FILE=/app/data/cookies.txt` in `.env` (the path inside the container).
+
+To update the code or yt-dlp:
+
+```sh
+git pull                                          # new code, or:
+uv lock --upgrade-package yt-dlp                  # newer yt-dlp (needs uv on the server, or commit the lock elsewhere)
+docker compose up -d --build
+```
+
+### systemd (no Docker)
+
+Install the bot as in **Setup** under `/opt/ej-bot`, owned by a `bot` user with Deno
+installed in its home, then:
+
+```sh
+sudo cp deploy/ej-bot.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now ej-bot
+journalctl -u ej-bot -f
+```
+
+Edit the unit first if your paths or user differ.
+
 ## Dice
 
 `e!roll` / `/roll` rolls `1d20`, or the expression you give it:

@@ -41,12 +41,13 @@ with the Compose plugin. CI builds it and publishes it to `ghcr.io/edjagame/ej-b
 
 **How it deploys.** `.github/workflows/ci.yml` runs pytest on every push and pull
 request. On a push to `main`, once the tests pass, it builds the image, pushes it
-tagged `latest` and with the commit SHA, then SSHes into the server and runs
-`docker compose pull && docker compose up -d`. To ship a change, push to `main`.
+tagged `latest` and with the commit SHA, copies `compose.yaml` to `~/ej-bot` on the
+server, then SSHes in and runs `docker compose up -d` pinned to that commit's image.
+To ship a change, push to `main`.
 To update yt-dlp, run `uv lock --upgrade-package yt-dlp`, then commit and push.
 
 **One-time server setup.** The server only needs `compose.yaml` and `.env`, not a
-clone of the repo:
+clone of the repo. CI keeps `compose.yaml` up to date after the first deploy:
 
 ```sh
 mkdir -p ~/ej-bot/data && cd ~/ej-bot
@@ -61,14 +62,29 @@ docker compose logs -f            # watch for "Logged in as ..."
 **One-time GitHub setup.**
 
 1. Make a deploy key on your machine (`ssh-keygen -t ed25519 -f ej-bot-deploy -N ""`)
-   and append `ej-bot-deploy.pub` to `~/.ssh/authorized_keys` on the server.
-2. In the repo, go to **Settings → Environments**, create `production`, and add
-   these secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (the private key's contents),
-   and `VPS_PORT` if SSH isn't on port 22.
-3. Optional: in **Settings → Branches**, protect `main` and require the `test` check.
+   and add it to `~/.ssh/authorized_keys` on the server with the `restrict` option,
+   which turns off port forwarding, agent forwarding and terminals for that key:
 
-**Rollback.** On the server, run `TAG=<commit-sha> docker compose up -d`. Run
-`docker compose up -d` again to go back to `latest`.
+   ```sh
+   echo "restrict $(cat ej-bot-deploy.pub)" | ssh you@server 'cat >> ~/.ssh/authorized_keys'
+   ```
+
+   The key can still run commands, and anyone in the `docker` group is effectively
+   root, so use a dedicated server user for it if you can.
+2. Get the server's host key fingerprint, so CI refuses to deploy to an impostor:
+
+   ```sh
+   ssh you@server ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d ' ' -f2
+   ```
+3. In the repo, go to **Settings → Environments**, create `production`, and add
+   these secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (the private key's contents),
+   `VPS_FINGERPRINT` (the `SHA256:...` value from step 2), and `VPS_PORT` if SSH
+   isn't on port 22.
+4. Optional: in **Settings → Branches**, protect `main` and require the `test` check.
+
+**Rollback.** On the server, run `TAG=<commit-sha> docker compose up -d`. Plain
+`docker compose up -d` runs `latest`, which is the newest build of `main`. The next
+push to `main` deploys that commit as usual.
 
 `data/` holds the database and logs and survives updates. The bot restarts on crash
 and on reboot (`restart: unless-stopped`), and `docker compose down` shuts it down

@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     chat_max_steps: int = 4  # tool-call rounds per question
     chat_user_daily_limit: int = 10  # questions per user per day; 0 = unlimited. The owner is exempt.
 
+    # Minecraft server shown and pinged by e!mc: "host" or "host:port".
+    mc_server_address: str = "mc.edjagame.me"
+
     # Netscape-format cookies for yt-dlp, if YouTube blocks the server's address.
     ytdlp_cookies_file: Path | None = None
 

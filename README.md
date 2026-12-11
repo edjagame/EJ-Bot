@@ -122,6 +122,13 @@ Edit the unit first if your paths or user differ.
 
 Limits: 100 dice, 1000 sides, 20 repeats.
 
+## Minecraft
+
+`e!mc` / `/mc` pings the Minecraft server and shows whether it's online and,
+if so, how many players are on and who. The address comes from `MC_SERVER_ADDRESS`
+(default `mc.edjagame.me`; add `:port` if it isn't 25565). If the proxy is up but
+the server behind it is stopped, the bot shows it as offline.
+
 ## Reminders
 
 | Example | What |

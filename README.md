@@ -41,7 +41,7 @@ with the Compose plugin. CI builds it and publishes it to `ghcr.io/edjagame/ej-b
 
 **How it deploys.** `.github/workflows/ci.yml` runs pytest on every push and pull
 request. On a push to `main`, once the tests pass, it builds the image, pushes it
-tagged `latest` and with the commit SHA, copies `compose.yaml` to `~/ej-bot` on the
+tagged `latest` and with the commit SHA, copies `compose.yaml` to `~/stacks/ej-bot` on the
 server, then SSHes in and runs `docker compose up -d` pinned to that commit's image.
 To ship a change, push to `main`.
 To update yt-dlp, run `uv lock --upgrade-package yt-dlp`, then commit and push.
@@ -50,7 +50,7 @@ To update yt-dlp, run `uv lock --upgrade-package yt-dlp`, then commit and push.
 clone of the repo. CI keeps `compose.yaml` up to date after the first deploy:
 
 ```sh
-mkdir -p ~/ej-bot/data && cd ~/ej-bot
+mkdir -p ~/stacks/ej-bot/data && cd ~/stacks/ej-bot
 # copy compose.yaml and .env.example here (scp, or paste); then:
 cp .env.example .env              # fill in DISCORD_TOKEN, HOME_GUILD_ID, OWNER_ID, BOT_TIMEZONE
 sudo chown 1000:1000 data         # the container runs as uid 1000
